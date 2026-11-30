@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="QuaternionProject.vcxproj" />
+  <Project Path="QuaternionProject.vcxproj" Id="6fc85501-fb96-4169-a974-5e6752249dcd" />
 </Solution>

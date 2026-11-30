@@ -2,10 +2,13 @@
 //
 
 #include <iostream>
+#include <raylib.h>
 
 int main()
 {
     std::cout << "Hello World!\n";
+	InitWindow(800, 600, "Quaternion Project");
+	SetTargetFPS(60);
 }
 
 // Run program: Ctrl + F5 or Debug > Start Without Debugging menu
