@@ -9,6 +9,15 @@ int main()
     std::cout << "Hello World!\n";
 	InitWindow(800, 600, "Quaternion Project");
 	SetTargetFPS(60);
+
+
+	while (!WindowShouldClose())
+	{
+		BeginDrawing();
+		ClearBackground(RAYWHITE);
+		EndDrawing();
+	}
+	CloseWindow();
 }
 
 // Run program: Ctrl + F5 or Debug > Start Without Debugging menu
