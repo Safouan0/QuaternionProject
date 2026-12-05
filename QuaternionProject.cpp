@@ -1,72 +1,116 @@
 // QuaternionProject.cpp : This file contains the 'main' function. Program execution begins and ends there.
 
+#include "QuaternionProject.h"
+
 #include <iostream>
 #include <string>
 #include <cmath>
+#include <numbers>
 #include <raylib.h>
 
 
-class vec3 {
-public:
-	double x;
-	double y;
-	double z;
+// VEKTOR FUNKTION DEFINITIONER
+//--------------------------------------
 
-};
+vec3::vec3(double x, double y, double z) {
+	this->x = x;
+	this->y = y;
+	this->z = z;
+}
 
-class quaternion {
+quaternion vec3::toQuaternion() {
 
-	public:
-		double w;
-		double a;
-		double b;
-		double c;
+	quaternion q(0, this->x, this->y, this->z);
+	return q;
 
-		quaternion(double w = 0.0, double a = 0.0, double b = 0.0, double c = 0.0) {
-			this->w = w;
-			this->a = a;
-			this->b = b;
-			this->c = c;
-		}
+}
 
 
-		quaternion operator*(const quaternion& q) {
-			quaternion result;
-			result.w = w * q.w - (a * q.a + b * q.b + c * q.c); //parentesen er prikproduktet af vektordelen
-			result.a = w * q.a + a * q.w + (b * q.c - c * q.b); //parentesen er krydsproduktet af vektordelen
-			result.b = w * q.b + b * q.w + -(a * q.c - c * q.a); //parentesen er krydsproduktet af vektordelen
-			result.c = w * q.c + c * q.w + (a * q.b - b * q.a); //parentesen er krydsproduktet af vektordelen
-			return result;
-		}
+vec3 vec3::normalize() {
+
+	quaternion q = this->toQuaternion().normalize();
+	return q.toVector();
+
+}
+//--------------------------------------
 
 
-		quaternion conjugate() const {
 
-			quaternion q_conj = *this;
-			q_conj.a *= -1;
-			q_conj.b *= -1;
-			q_conj.c *= -1;
+// KVATERNION FUNKTION DEFINITIONER
+//--------------------------------------
 
-			return q_conj;
-		}
+quaternion::quaternion(double w, double a, double b, double c) {
+	this->w = w;
+	this->a = a;
+	this->b = b;
+	this->c = c;
+}
 
-		double length() const {
-			quaternion q = *this;
-			double length = std::sqrt(q.w*q.w+ q.a * q.a + q.b * q.b + q.c * q.c);
-			return length;
-		}
+quaternion quaternion::operator*(const quaternion& Q) {
+	quaternion result;
+	result.w = w * Q.w - (a * Q.a + b * Q.b + c * Q.c); //parentesen er prikproduktet af vektordelen
+	result.a = w * Q.a + a * Q.w + (b * Q.c - c * Q.b); //parentesen er krydsproduktet af vektordelen
+	result.b = w * Q.b + b * Q.w + -(a * Q.c - c * Q.a); //parentesen er krydsproduktet af vektordelen
+	result.c = w * Q.c + c * Q.w + (a * Q.b - b * Q.a); //parentesen er krydsproduktet af vektordelen
+	return result;
+}
 
-		//husk at tilføje 0 tjek
-		quaternion normalize() { 
-			quaternion q_norm = *this;
-			q_norm.w = q_norm.w / this->length();
-			q_norm.a = q_norm.a / this->length();
-			q_norm.b = q_norm.b / this->length();
-			q_norm.c = q_norm.c / this->length(); 
-			return q_norm;
-		}
 
-};
+quaternion quaternion::conjugate() const {
+
+	quaternion q_conj = *this;
+	q_conj.a *= -1;
+	q_conj.b *= -1;
+	q_conj.c *= -1;
+
+	return q_conj;
+}
+
+double quaternion::length() const {
+	quaternion q = *this;
+	double length = std::sqrt(q.w * q.w + q.a * q.a + q.b * q.b + q.c * q.c);
+	return length;
+}
+
+
+//husk at tilføje 0 tjek
+quaternion quaternion::normalize() {
+	quaternion q_norm = *this;
+	q_norm.w = q_norm.w / this->length();
+	q_norm.a = q_norm.a / this->length();
+	q_norm.b = q_norm.b / this->length();
+	q_norm.c = q_norm.c / this->length();
+	return q_norm;
+}
+
+
+
+
+quaternion quaternion::rotate(vec3 axis, double angle) const {
+
+	axis = axis.normalize();
+	quaternion q = *this;
+	quaternion Q(std::cos(angle / 2), std::sin(angle / 2) * axis.x, std::sin(angle / 2) * axis.y, std::sin(angle / 2) * axis.z);
+	quaternion Q_conj = Q.conjugate();
+
+	quaternion q_rot = Q * q * Q_conj;
+
+
+	return q_rot;
+}
+
+
+vec3 quaternion::toVector() {
+	if (this->w != 0) {
+		//Throw exception
+	}
+
+	vec3 vector(this->a, this->b, this->c);
+	return vector;
+}
+
+
+//--------------------------------------
 
 std::ostream& operator<<(std::ostream& out, quaternion q) {
 	
@@ -74,7 +118,7 @@ std::ostream& operator<<(std::ostream& out, quaternion q) {
 	std::string sign_b;
 	std::string sign_c;
 
-	if (q.a > 0) {
+	if (q.a >= 0) {
 
 		sign_a = " + ";
 
@@ -84,7 +128,7 @@ std::ostream& operator<<(std::ostream& out, quaternion q) {
 		sign_a = " - ";
 		
 	}
-	if (q.b > 0) {
+	if (q.b >= 0) {
 
 		sign_b = " + ";
 
@@ -94,7 +138,7 @@ std::ostream& operator<<(std::ostream& out, quaternion q) {
 		sign_b = " - ";
 		
 	}
-	if (q.c > 0) {
+	if (q.c >= 0) {
 
 		sign_c = " + ";
 
@@ -131,11 +175,13 @@ void DrawLoop() {
 
 int main()
 {
-	quaternion q_1(0, 0, 0, -1);
+	quaternion q_1(0, 1, 0, 0);
 	quaternion q_2(0, 0.5, 2, 3);
 	quaternion q = q_1*q_2;
 
-	std::cout << q_2.normalize().length();
+	vec3 axis(0, 0, 2);
+
+	std::cout << q_1.rotate(axis, std::numbers::pi*1.5);
 	
 	
 
