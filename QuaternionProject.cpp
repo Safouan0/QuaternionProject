@@ -1,8 +1,18 @@
 // QuaternionProject.cpp : This file contains the 'main' function. Program execution begins and ends there.
 
 #include <iostream>
+#include <string>
+#include <cmath>
 #include <raylib.h>
 
+
+class vec3 {
+public:
+	double x;
+	double y;
+	double z;
+
+};
 
 class quaternion {
 
@@ -29,6 +39,33 @@ class quaternion {
 			return result;
 		}
 
+
+		quaternion conjugate() const {
+
+			quaternion q_conj = *this;
+			q_conj.a *= -1;
+			q_conj.b *= -1;
+			q_conj.c *= -1;
+
+			return q_conj;
+		}
+
+		double length() const {
+			quaternion q = *this;
+			double length = std::sqrt(q.w*q.w+ q.a * q.a + q.b * q.b + q.c * q.c);
+			return length;
+		}
+
+		//husk at tilføje 0 tjek
+		quaternion normalize() { 
+			quaternion q_norm = *this;
+			q_norm.w = q_norm.w / this->length();
+			q_norm.a = q_norm.a / this->length();
+			q_norm.b = q_norm.b / this->length();
+			q_norm.c = q_norm.c / this->length(); 
+			return q_norm;
+		}
+
 };
 
 std::ostream& operator<<(std::ostream& out, quaternion q) {
@@ -37,7 +74,7 @@ std::ostream& operator<<(std::ostream& out, quaternion q) {
 	std::string sign_b;
 	std::string sign_c;
 
-	if (q.a >= 0) {
+	if (q.a > 0) {
 
 		sign_a = " + ";
 
@@ -45,9 +82,9 @@ std::ostream& operator<<(std::ostream& out, quaternion q) {
 	else {
 
 		sign_a = " - ";
-		q.a *= -1;
+		
 	}
-	if (q.b >= 0) {
+	if (q.b > 0) {
 
 		sign_b = " + ";
 
@@ -55,9 +92,9 @@ std::ostream& operator<<(std::ostream& out, quaternion q) {
 	else {
 
 		sign_b = " - ";
-		q.b *= -1;
+		
 	}
-	if (q.c >= 0) {
+	if (q.c > 0) {
 
 		sign_c = " + ";
 
@@ -65,11 +102,11 @@ std::ostream& operator<<(std::ostream& out, quaternion q) {
 	else {
 
 		sign_c = " - ";
-		q.c *= -1;
+		
 	}
 
 
-	out << q.w << sign_a << q.a << "i" << sign_b << q.b << "j" << sign_c << q.c << "k"; //kunne have brugt en ternær funktion men har aldrig brugt dem før så skrev bare hvad jeg følte var logisk
+	out << q.w << sign_a << std::abs(q.a) << "i" << sign_b << std::abs(q.b) << "j" << sign_c << std::abs(q.c) << "k"; //kunne have brugt en ternær funktion men har aldrig brugt dem før så skrev bare hvad jeg følte var logisk
 
 	return out;
 }
@@ -95,10 +132,10 @@ void DrawLoop() {
 int main()
 {
 	quaternion q_1(0, 0, 0, -1);
-	quaternion q_2(0, 1, 0, 0);
+	quaternion q_2(0, 0.5, 2, 3);
 	quaternion q = q_1*q_2;
 
-	std::cout << q;
+	std::cout << q_2.normalize().length();
 	
 	
 
