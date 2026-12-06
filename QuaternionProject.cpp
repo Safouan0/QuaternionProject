@@ -157,16 +157,38 @@ std::ostream& operator<<(std::ostream& out, quaternion q) {
 
 
 
-void DrawLoop() {
-	
+void Draw() {
 
-	InitWindow(800, 600, "Quaternion Project");
+	//initialisering
+	const int windowWidth = 800;
+	const int windowHeight = 600;
+
+	InitWindow(windowWidth, windowHeight, "Quaternion Project");
 	SetTargetFPS(60);
 
+	Camera3D camera{};
+	camera.position = Vector3(0.0f, 10.0f, 10.0f);	//Kamera position
+	camera.target = Vector3(0.0f, 0.0f, 0.0f);		//Hvilket punkt kigger kameraet på?
+	camera.up = Vector3(0.0f, 1.0f, 0.0f);			//Hvilken retning er op for kameraet?
+	camera.fovy = 45.0f;							// Kamera field of view
+	camera.projection = CAMERA_PERSPECTIVE;			// Kamera type
+
+	Vector3 cubePosition(0.0f, 0.0f, 0.0f);
+
+
+
+	//Tegneloop
 	while (!WindowShouldClose())
 	{
 		BeginDrawing();
+
 		ClearBackground(RAYWHITE);
+
+		//BeginMode3D(camera);
+		//DrawCube(cubePosition, 2.0f, 2.0f, 2.0f, MAROON);
+		//DrawCubeWires(cubePosition, 2.0f, 2.0f, 2.0f, RED);
+		//EndMode3D();
+
 		EndDrawing();
 	}
 	CloseWindow();
@@ -175,6 +197,9 @@ void DrawLoop() {
 
 int main()
 {
+	
+
+
 	quaternion q_1(0, 1, 0, 0);
 	quaternion q_2(0, 0.5, 2, 3);
 	quaternion q = q_1*q_2;
@@ -183,8 +208,11 @@ int main()
 
 	std::cout << q_1.rotate(axis, std::numbers::pi*1.5);
 	
+
+
+
 	
 
-	//DrawLoop();
+	Draw();
 }
 
