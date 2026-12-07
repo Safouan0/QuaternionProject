@@ -353,7 +353,7 @@ void Draw() {
 		EndMode3D();
 
 		std::string xzText = std::to_string(std::lround(RadToDeg(angle)));
-		std::string yText = std::to_string(std::lround(RadToDeg(angleY)));
+		std::string yText = std::to_string(std::lround(RadToDeg(angle_y)));
 		std::string angleText = "Euler   x = " + xzText + "   y = " + yText + "   z = " + xzText + " grader";
 		DrawText(angleText.c_str(), 20, 20, 24, BLACK);
 
