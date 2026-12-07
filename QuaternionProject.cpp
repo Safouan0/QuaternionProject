@@ -63,10 +63,10 @@ quaternion::quaternion(double w, double a, double b, double c) {
 
 quaternion quaternion::operator*(const quaternion& Q) {
 	quaternion result;
-	result.w = w * Q.w - (a * Q.a + b * Q.b + c * Q.c); //parentesen er prikproduktet af vektordelen
-	result.a = w * Q.a + a * Q.w + (b * Q.c - c * Q.b); //parentesen er krydsproduktet af vektordelen
-	result.b = w * Q.b + b * Q.w + -(a * Q.c - c * Q.a); //parentesen er krydsproduktet af vektordelen
-	result.c = w * Q.c + c * Q.w + (a * Q.b - b * Q.a); //parentesen er krydsproduktet af vektordelen
+	result.w = this->w * Q.w - (this->a * Q.a + this->b * Q.b + this->c * Q.c); //parentesen er prikproduktet af vektordelen
+	result.a = this->w * Q.a + this->a * Q.w + (this->b * Q.c - this->c * Q.b); //parentesen er krydsproduktet af vektordelen
+	result.b = this->w * Q.b + this->b * Q.w + -(this->a * Q.c - this->c * Q.a); //parentesen er krydsproduktet af vektordelen
+	result.c = this->w * Q.c + this->c * Q.w + (this->a * Q.b - this->b * Q.a); //parentesen er krydsproduktet af vektordelen
 	return result;
 }
 
@@ -156,7 +156,7 @@ cube::cube(vec3 bottomLeftBack, double sideLength) {
 	corners[7] = vec3(left, top, front);
 
     for (int i = 0; i < sizeof(corners) / sizeof(corners[0]); i++) {
-        cornersToDraw[i] = corners[i];
+        this->cornersToDraw[i] = this->corners[i];
     }
 }
 
@@ -169,11 +169,11 @@ vec3 cube::getCenter() const {
 
 void cube::rotate(vec3 axis, double angle) {
 
-	const vec3 center = getCenter();
+	const vec3 center = this->getCenter();
 	const int cornerCount = sizeof(corners) / sizeof(corners[0]);
 
 	for (int i = 0; i < cornerCount; i++) {
-		vec3 corner = corners[i];
+		vec3 corner = this->corners[i];
 		vec3 relativeCorner(corner.x - center.x, corner.y - center.y, corner.z - center.z);
 		vec3 rotatedCorner = relativeCorner.toQuaternion().rotate(axis, angle).toVector();
 
@@ -182,14 +182,12 @@ void cube::rotate(vec3 axis, double angle) {
 }
 
 void cube::eulerRotate(double angle_x, double angle_y, double angle_z) {
-	const vec3 center = getCenter();
+	const vec3 center = this->getCenter();
 	const int cornerCount = sizeof(corners) / sizeof(corners[0]);
 
 	for (int i = 0; i < cornerCount; i++) {
-		vec3 corner = corners[i];
-		vec3 relativeCorner(corner.x - center.x,
-			corner.y - center.y,
-			corner.z - center.z);
+		vec3 corner = this->corners[i];
+		vec3 relativeCorner(corner.x - center.x, corner.y - center.y, corner.z - center.z);
 
 		vec3 rotatedCorner = relativeCorner.eulerRotate(angle_x, angle_y, angle_z);
 
@@ -202,8 +200,8 @@ void cube::draw() const {
 
 	//Hvilke hjørner skal forbindes
 	const int edges[12][2] = {
-		{0, 1}, {1, 2}, {2, 3}, {3, 0}, // Forsiden
-		{4, 5}, {5, 6}, {6, 7}, {7, 4}, // Bagsiden
+		{0, 1}, {1, 2}, {2, 3}, {3, 0}, // Bagsiden
+		{4, 5}, {5, 6}, {6, 7}, {7, 4}, // Forsiden
 		{0, 4}, {1, 5}, {2, 6}, {3, 7}  // Mellem fladerne
 	};
 	
@@ -325,12 +323,12 @@ void Draw() {
 			gimbalLockExampleActive = !gimbalLockExampleActive;
 		}
 
-		double angleY = 0.0;
+		double angle_y = 0.0;
 		if (gimbalLockExampleActive) {
-			angleY = DegToRad(90.0);
+			angle_y = DegToRad(90.0);
 		}
 
-		LessAwesomeEulerCube.eulerRotate(angle, angleY, angle);
+		LessAwesomeEulerCube.eulerRotate(angle, angle_y, angle);
 
 
 		
