@@ -130,35 +130,73 @@ vec3 quaternion::toVector() {
 
 // FIRKANT FUNKTION DEFINITIONER
 //--------------------------------------
-cube::cube(vec3 bottomLeftFront, double sideLength) {
-    this->bottomLeftFront = bottomLeftFront;
+cube::cube(vec3 bottomLeftBack, double sideLength) {
+    this->bottomLeftBack = bottomLeftBack;
     this->sideLength = sideLength;
 
-    const double left = bottomLeftFront.x;
+    const double left = bottomLeftBack.x;
     const double right = left + sideLength;
 
-    const double bottom = bottomLeftFront.y;
+    const double bottom = bottomLeftBack.y;
     const double top = bottom + sideLength;
 
-    const double front = bottomLeftFront.z;
-    const double back = front - sideLength;
+    const double back = bottomLeftBack.z;
+    const double front = back + sideLength;
 
-    // Forsiden
-    corners[0] = bottomLeftFront;
-    corners[1] = vec3(right, bottom, front);
-    corners[2] = vec3(right, top, front);
-    corners[3] = vec3(left, top, front);
+	// Bagsiden
+	corners[0] = bottomLeftBack;
+	corners[1] = vec3(right, bottom, back);
+	corners[2] = vec3(right, top, back);
+	corners[3] = vec3(left, top, back);
 
-    // Bagsiden
-    corners[4] = vec3(left, bottom, back);
-    corners[5] = vec3(right, bottom, back);
-    corners[6] = vec3(right, top, back);
-    corners[7] = vec3(left, top, back);
+	// Forsiden
+	corners[4] = vec3(left, bottom, front);
+	corners[5] = vec3(right, bottom, front);
+	corners[6] = vec3(right, top, front);
+	corners[7] = vec3(left, top, front);
 
     for (int i = 0; i < sizeof(corners) / sizeof(corners[0]); i++) {
         cornersToDraw[i] = corners[i];
     }
 }
+
+vec3 cube::getCenter() const {
+	const double halfSideLength = this->sideLength / 2;
+
+	vec3 center(this->bottomLeftBack.x + halfSideLength, this->bottomLeftBack.y + halfSideLength, this->bottomLeftBack.z + halfSideLength);
+	return center;
+}
+
+void cube::rotate(vec3 axis, double angle) {
+
+	const vec3 center = getCenter();
+	const int cornerCount = sizeof(corners) / sizeof(corners[0]);
+
+	for (int i = 0; i < cornerCount; i++) {
+		vec3 corner = corners[i];
+		vec3 relativeCorner(corner.x - center.x, corner.y - center.y, corner.z - center.z);
+		vec3 rotatedCorner = relativeCorner.toQuaternion().rotate(axis, angle).toVector();
+
+		this->cornersToDraw[i] = vec3(rotatedCorner.x + center.x, rotatedCorner.y + center.y, rotatedCorner.z + center.z);
+	}
+}
+
+void cube::eulerRotate(double angle_x, double angle_y, double angle_z) {
+	const vec3 center = getCenter();
+	const int cornerCount = sizeof(corners) / sizeof(corners[0]);
+
+	for (int i = 0; i < cornerCount; i++) {
+		vec3 corner = corners[i];
+		vec3 relativeCorner(corner.x - center.x,
+			corner.y - center.y,
+			corner.z - center.z);
+
+		vec3 rotatedCorner = relativeCorner.eulerRotate(angle_x, angle_y, angle_z);
+
+		this->cornersToDraw[i] = vec3(rotatedCorner.x + center.x, rotatedCorner.y + center.y, rotatedCorner.z + center.z);
+	}
+}
+
 
 void cube::draw() const {
 
@@ -170,11 +208,11 @@ void cube::draw() const {
 	};
 	
 
-	const int cornerCount = sizeof(cornersToDraw) / sizeof(cornersToDraw[0]);
+	const int cornerCount = sizeof(this->cornersToDraw) / sizeof(this->cornersToDraw[0]);
 	Vector3 points[cornerCount];
 
 	for (int i = 0; i < cornerCount; i++) {
-		vec3 corner = cornersToDraw[i];
+		vec3 corner = this->cornersToDraw[i];
 		points[i] = Vector3((float)corner.x, (float)corner.y, (float)corner.z);
 	}
 
@@ -250,14 +288,14 @@ double DegToRad(double degrees) {
 void Draw() {
 
 	//initialisering
-	const int windowWidth = 800;
-	const int windowHeight = 600;
+	const int windowWidth = 1280;
+	const int windowHeight = 720;
 
 	InitWindow(windowWidth, windowHeight, "Quaternion Project");
 	SetTargetFPS(60);
 
 	Camera3D camera{};
-	camera.position = Vector3(0.0f, 10.0f, 10.0f);	// Kamera position
+	camera.position = Vector3(6.0f, 5.0f, 8.0f);	// Kamera position
 	camera.target = Vector3(0.0f, 0.0f, 0.0f);		// Hvilket punkt kigger kameraet på?
 	camera.up = Vector3(0.0f, 1.0f, 0.0f);			// Hvilken retning er op for kameraet?
 	camera.fovy = 45.0f;							// Kamera field of view
@@ -265,25 +303,41 @@ void Draw() {
 
 	//Vector3 cubePosition(0.0f, 0.0f, 0.0f);
 	cube CoolCube(vec3(-1, -1, 1), 2);
-
+	
+	vec3 axis(0, 0, 1);
+	double angle = 0;
+	double rotationSpeed = DegToRad(45);
 
 	//Tegneloop
 	while (!WindowShouldClose())
 	{
 		BeginDrawing();
 
+		
+		
+
+		angle += rotationSpeed * GetFrameTime();
+		CoolCube.rotate(axis, angle);
+
 		ClearBackground(RAYWHITE);
 
 		BeginMode3D(camera);
 	//	DrawCube(cubePosition, 2.0f, 2.0f, 2.0f, RED);
 	//	DrawCubeWires(cubePosition, 2.0f, 2.0f, 2.0f, BLACK);
+
+
+
 		
 		DrawGrid(10, 1.0f);
-
+		
+		//DrawLine3D(Vector3(0.0f, 0.0f, -50.0f), Vector3(0.0f, 0.0f, 50.0f), BLUE);	// z-akse
+		
 		CoolCube.draw();
 		
-		EndMode3D();
 
+
+
+		EndMode3D();
 		EndDrawing();
 	}
 	CloseWindow();
@@ -295,13 +349,13 @@ int main()
 	
 
 
-	quaternion q_1(0, 1, 0, 0);
-	quaternion q_2(0, 0.5, 2, 3);
-	quaternion q = q_1*q_2;
+	//quaternion q_1(0, 1, 0, 0);
+	//quaternion q_2(0, 0.5, 2, 3);
+	//quaternion q = q_1*q_2;
 
-	vec3 axis(0, 0, 2);
+	//vec3 axis(0, 0, 2);
 
-	std::cout << q_1.rotate(axis, std::numbers::pi * 1.5) << " og " << q_1.rotate(axis, DegToRad(270));
+	//std::cout << q_1.rotate(axis, std::numbers::pi * 1.5) << " og " << q_1.rotate(axis, DegToRad(270));
 	
 
 
