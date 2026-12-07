@@ -11,6 +11,9 @@ public:
     vec3(double x = 0.0, double y = 0.0, double z = 0.0);
     quaternion toQuaternion();
     vec3 normalize();
+    vec3 eulerRotate(double angleX, double angleY, double angleZ);
+
+
 };
 
 class quaternion {
@@ -27,4 +30,22 @@ public:
     quaternion normalize();
     quaternion rotate(vec3 axis, double angle) const;
     vec3 toVector();
+};
+
+
+class cube {
+public:
+    vec3 bottomLeftFront;
+    double sideLength;
+    vec3 corners[8];
+    vec3 cornersToDraw[8];
+
+    void draw() const;
+
+
+    cube(vec3 bottomLeftFront, double sideLength = 2);
+
+
+    
+
 };
