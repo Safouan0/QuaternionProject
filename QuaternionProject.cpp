@@ -224,7 +224,7 @@ void cube::draw() const {
 		DrawLine3D(points[start], points[end], RED);
 	}
 
-	DrawSphere(points[0], 0.1f, ORANGE);
+	DrawSphere(points[0], 0.1f, BLUE);
 }
 
 //--------------------------------------
@@ -282,7 +282,9 @@ double DegToRad(double degrees) {
 	return degrees * (std::numbers::pi / 180);
 }
 
-
+double RadToDeg(double radians) {
+	return radians * (180 / std::numbers::pi);
+}
 
 
 void Draw() {
@@ -301,12 +303,14 @@ void Draw() {
 	camera.fovy = 45.0f;							// Kamera field of view
 	camera.projection = CAMERA_PERSPECTIVE;			// Kamera type
 
-	//Vector3 cubePosition(0.0f, 0.0f, 0.0f);
-	cube CoolCube(vec3(-1, -1, 1), 2);
+	cube AwesomeQuaternionCube(vec3(-3, -1, -1), 2);
+	cube LessAwesomeEulerCube(vec3(1, -1, -1), 2);
 	
 	vec3 axis(0, 0, 1);
 	double angle = 0;
 	double rotationSpeed = DegToRad(45);
+
+	bool gimbalLockExampleActive = false;
 
 	//Tegneloop
 	while (!WindowShouldClose())
@@ -314,11 +318,22 @@ void Draw() {
 		BeginDrawing();
 
 		
-		
-
 		angle += rotationSpeed * GetFrameTime();
-		CoolCube.rotate(axis, angle);
+		AwesomeQuaternionCube.rotate(axis, angle);
 
+		if (IsKeyPressed(KEY_SPACE)) {
+			gimbalLockExampleActive = !gimbalLockExampleActive;
+		}
+
+		double angleY = 0.0;
+		if (gimbalLockExampleActive) {
+			angleY = DegToRad(90.0);
+		}
+
+		LessAwesomeEulerCube.eulerRotate(angle, angleY, angle);
+
+
+		
 		ClearBackground(RAYWHITE);
 
 		BeginMode3D(camera);
@@ -332,12 +347,18 @@ void Draw() {
 		
 		//DrawLine3D(Vector3(0.0f, 0.0f, -50.0f), Vector3(0.0f, 0.0f, 50.0f), BLUE);	// z-akse
 		
-		CoolCube.draw();
-		
+		AwesomeQuaternionCube.draw();
+		LessAwesomeEulerCube.draw();
 
 
 
 		EndMode3D();
+
+		std::string xzText = std::to_string(std::lround(RadToDeg(angle)));
+		std::string yText = std::to_string(std::lround(RadToDeg(angleY)));
+		std::string angleText = "Euler   x = " + xzText + "   y = " + yText + "   z = " + xzText + " grader";
+		DrawText(angleText.c_str(), 20, 20, 24, BLACK);
+
 		EndDrawing();
 	}
 	CloseWindow();
